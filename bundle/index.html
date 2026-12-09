@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>FreelanceFlow Studio | Intelligent Rate Engine & Client Proposal Studio</title>
+  <meta name="description" content="Calculate your true freelance hourly rate with multi-currency conversion (USD, EUR, GBP, INR, CAD, AUD), and create high-converting, executive proposals in a comfortable, guided workspace.">
+  
+  <link rel="stylesheet" href="style.css?v=6.2">
+</head>
+<body class="antialiased selection:bg-lime-400 selection:text-black">
+
+  <!-- Top Glassmorphic Navigation Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="logo-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="brand-title">Freelance<strong>Flow</strong></span>
+            <span id="tier-badge" class="tier-badge-pro">Free &amp; Unlimited</span>
+            <span class="genz-pill-badge">⚡ EXECUTIVE SUITE</span>
+          </div>
+          <span class="privacy-badge">
+            <span class="status-pulse"></span>
+            Anna AI OS Edition • Synced & Private 🔒
+          </span>
+        </div>
+      </div>
+
+      <!-- Center: Currency Selector with Multi-Currency Conversion -->
+      <div class="currency-nav-box">
+        <span class="currency-nav-label">Currency:</span>
+        <div class="relative inline-flex items-center">
+          <select id="currency-select" class="currency-select-pill" aria-label="Select Currency">
+            <option value="USD" selected>🇺🇸 USD ($)</option>
+            <option value="EUR">🇪🇺 EUR (€)</option>
+            <option value="GBP">🇬🇧 GBP (£)</option>
+            <option value="INR">🇮🇳 INR (₹)</option>
+            <option value="CAD">🇨🇦 CAD (CA$)</option>
+            <option value="AUD">🇦🇺 AUD (A$)</option>
+          </select>
+        </div>
+        <span id="fx-rate-badge" class="fx-rate-badge">1 USD = $1.00</span>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="header-actions">
+        <!-- Command Palette Shortcut (⌘K / Ctrl+K) -->
+        <button type="button" id="cmd-palette-btn" class="btn btn-secondary btn-sm" title="Open Command Palette (Press ⌘K or Ctrl+K)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Command</span>
+          <kbd class="kbd-pill no-print">⌘K</kbd>
+        </button>
+
+        <!-- Web Audio Effects Toggle -->
+        <button type="button" id="sound-toggle-btn" class="btn btn-secondary btn-sm" title="Toggle tactile UI sounds (Web Audio API)">
+          <span id="sound-toggle-icon">🔊</span>
+          <span class="sound-toggle-text">Sound</span>
+        </button>
+
+        <!-- Dark / Light Studio Theme Switcher -->
+        <button type="button" id="theme-mode-toggle" class="btn btn-secondary btn-sm" title="Switch between Dark & Light Studio Themes">
+          <span id="theme-mode-icon">🌙</span>
+          <span id="theme-mode-text">Dark</span>
+        </button>
+
+        <button type="button" id="toggle-focus-btn" class="btn btn-secondary btn-sm" title="Toggle full-width preview mode (Press F)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          <span id="focus-btn-text">Focus View</span>
+          <kbd class="kbd-pill no-print">F</kbd>
+        </button>
+
+        <!-- Client Pitch Generator -->
+        <button type="button" id="open-pitch-btn" class="btn btn-secondary btn-sm" title="Generate client email pitch & proposal share text">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span>Email Pitch</span>
+        </button>
+
+        <!-- AI Negotiation Coach -->
+        <button type="button" id="open-coach-btn" class="btn btn-ai btn-sm" title="Generate AI responses to client pricing & scope objections">
+          <span>🛡️ AI Coach</span>
+        </button>
+
+        <button type="button" id="copy-markdown-btn" class="btn btn-secondary btn-sm" title="Copy proposal text to clipboard">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <span class="btn-text">Copy Text</span>
+        </button>
+
+        <button type="button" id="print-pdf-btn" class="btn btn-emerald btn-sm" title="Download or print vector-sharp PDF (Press Ctrl+P)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          <span>Download PDF</span>
+          <kbd class="kbd-pill kbd-pill-emerald no-print">⌘P</kbd>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Executive Live Studio Status Bar -->
+  <div class="genz-marquee-bar no-print" aria-hidden="true">
+    <div class="marquee-track">
+      <span>⚡ ACCURATE BILLABLE PRICING</span>
+      <span class="marquee-dot">•</span>
+      <span>0% PLATFORM COMMISSIONS</span>
+      <span class="marquee-dot">•</span>
+      <span>CLIENT-READY LEGAL CLAUSES</span>
+      <span class="marquee-dot">•</span>
+      <span>VALUE-BASED RATE BENCHMARKS</span>
+      <span class="marquee-dot">•</span>
+      <span>100% PRIVATE IN-BROWSER WORKSPACE</span>
+      <span class="marquee-dot">•</span>
+      <span>EXECUTIVE PROPOSAL FORMATTING</span>
+      <span class="marquee-dot">•</span>
+      <span>VERIFIED DIGITAL CLOSING</span>
+      <span class="marquee-dot">•</span>
+      <span>⚡ ACCURATE BILLABLE PRICING</span>
+      <span class="marquee-dot">•</span>
+      <span>0% PLATFORM COMMISSIONS</span>
+      <span class="marquee-dot">•</span>
+      <span>CLIENT-READY LEGAL CLAUSES</span>
+      <span class="marquee-dot">•</span>
+      <span>VALUE-BASED RATE BENCHMARKS</span>
+      <span class="marquee-dot">•</span>
+      <span>100% PRIVATE IN-BROWSER WORKSPACE</span>
+      <span class="marquee-dot">•</span>
+      <span>EXECUTIVE PROPOSAL FORMATTING</span>
+      <span class="marquee-dot">•</span>
+      <span>VERIFIED DIGITAL CLOSING</span>
+      <span class="marquee-dot">•</span>
+    </div>
+  </div>
+
+  <!-- Interactive 1-Click Role Presets Banner -->
+  <section class="presets-banner" aria-label="Template Presets">
+    <div class="presets-inner">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="presets-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Presets:
+        </span>
+        <div class="preset-buttons">
+          <button type="button" class="preset-chip active" data-preset="developer">
+            💻 Software Engineer
+          </button>
+          <button type="button" class="preset-chip" data-preset="designer">
+            🎨 UI/UX Designer
+          </button>
+          <button type="button" class="preset-chip" data-preset="writer">
+            ✍️ Content Strategist
+          </button>
+          <button type="button" class="preset-chip" data-preset="consultant">
+            🚀 Growth Consultant
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="drafts-bar flex items-center gap-1.5">
+          <select id="saved-drafts-select" class="drafts-select" aria-label="Saved Proposals">
+            <option value="">📁 Saved Proposals (0)</option>
+          </select>
+          <button type="button" id="btn-save-draft" class="btn btn-secondary btn-sm" title="Save current proposal as a reusable client draft">💾 Save</button>
+        </div>
+        <div class="auto-save-indicator flex items-center gap-1.5 text-xs text-slate-500">
+          <span class="save-dot"></span>
+          <span id="save-status-text">Ready • Changes saved locally</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace (Comfortable 2-Column Split: Focused Sidebar on Left, Live Document on Right) -->
+  <main class="workspace-container" id="workspace-container">
+    
+    <!-- LEFT SIDEBAR: Clean Stepped Tabs for Maximum Comfort (Never endless scrolling!) -->
+    <aside class="sidebar-panel" id="sidebar-panel">
+
+      <!-- Step Navigation Tabs -->
+      <nav class="sidebar-step-nav" aria-label="Sidebar Sections">
+        <button type="button" class="step-tab-btn active" data-step-target="step-project">
+          <span class="step-pill-num">01</span>
+          <span class="step-pill-label">Client & Project</span>
+        </button>
+        <button type="button" class="step-tab-btn" data-step-target="step-pricing">
+          <span class="step-pill-num">02</span>
+          <span class="step-pill-label">Rate Engine</span>
+        </button>
+        <button type="button" class="step-tab-btn" data-step-target="step-terms">
+          <span class="step-pill-num">03</span>
+          <span class="step-pill-label">Legal & Terms</span>
+        </button>
+      </nav>
+
+      <!-- ================= STEP 1 PANE: PROJECT & CLIENT DETAILS ================= -->
+      <div id="step-project" class="step-pane active">
+        <div class="sidebar-card">
+          <div class="sidebar-card-header">
+            <div class="flex items-center gap-2">
+              <span class="icon-bubble">📝</span>
+              <div>
+                <h2 class="card-title">Project & Client Information</h2>
+                <p class="card-desc">Type below or click directly on the paper at any time.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3.5 pt-3 text-xs">
+            <!-- Freelancer Info -->
+            <div class="input-section-header">
+              <span class="section-tag">Your Profile</span>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="form-freelancer-name" class="field-label mb-1 block">Your Full Name</label>
+                <input type="text" id="form-freelancer-name" class="input-text-sm" maxlength="120" placeholder="e.g. Alex Morgan" value="Alex Morgan">
+              </div>
+              <div>
+                <label for="form-freelancer-role" class="field-label mb-1 block">Your Role / Title</label>
+                <input type="text" id="form-freelancer-role" class="input-text-sm" maxlength="120" placeholder="e.g. Senior Full-Stack Developer" value="Senior Full-Stack Web Developer">
+              </div>
+            </div>
+
+            <div>
+              <label for="form-freelancer-contact" class="field-label mb-1 block">Contact Email & Website / Phone</label>
+              <input type="text" id="form-freelancer-contact" class="input-text-sm" maxlength="200" placeholder="e.g. alex@solostudio.dev • www.alexmorgan.dev" value="alex@solostudio.dev • www.alexmorgan.dev">
+            </div>
+
+            <!-- Client Info -->
+            <div class="input-section-header pt-2 border-t border-slate-200">
+              <span class="section-tag">Client Details</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="form-client-name" class="field-label mb-1 block">Client Contact Person</label>
+                <input type="text" id="form-client-name" class="input-text-sm" maxlength="120" placeholder="e.g. Sarah Jenkins" value="Sarah Jenkins">
+              </div>
+              <div>
+                <label for="form-client-company" class="field-label mb-1 block">Client Company Name</label>
+                <input type="text" id="form-client-company" class="input-text-sm" maxlength="120" placeholder="e.g. Nexus Growth Labs Inc." value="Nexus Growth Labs Inc.">
+              </div>
+            </div>
+
+            <!-- Project Overview -->
+            <div class="input-section-header pt-2 border-t border-slate-200">
+              <span class="section-tag">Project Scope</span>
+            </div>
+
+            <div>
+              <label for="form-project-title" class="field-label mb-1 block">Project Title</label>
+              <input type="text" id="form-project-title" class="input-text-sm font-bold" maxlength="200" placeholder="e.g. Full-Stack Web App Development" value="Full-Stack Web App & API Development">
+            </div>
+
+            <div>
+              <label for="form-project-summary" class="field-label mb-1 block">Executive Summary & Goals</label>
+              <textarea id="form-project-summary" rows="3" class="input-textarea-sm" maxlength="2000" placeholder="Briefly describe the client's problem and what you will deliver...">Design, architect, and build a high-performance web application with authentication, database integration, and automated CI/CD deployment.</textarea>
+              <div class="mt-2 grid grid-cols-2 gap-2">
+                <button type="button" id="btn-ai-polish-summary" class="btn btn-secondary btn-sm" title="Rewrite summary into crisp agency prose with Anna AI">
+                  ✨ AI Polish
+                </button>
+                <button type="button" id="btn-ai-draft-scope" class="btn btn-ai btn-sm" title="Use Anna AI to draft tailored deliverables, pricing, and executive summary">
+                  ✨ AI Draft Scope
+                </button>
+              </div>
+            </div>
+
+            <!-- Step Navigation Footer -->
+            <div class="pt-3 border-t border-slate-200 flex justify-between items-center">
+              <span class="text-2xs text-slate-500">Auto-saved to document</span>
+              <button type="button" class="btn btn-brand btn-sm next-step-btn" data-next="step-pricing">
+                Next: Rates & Math ➜
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= STEP 2 PANE: RATE CALCULATOR & PRICING ================= -->
+      <div id="step-pricing" class="step-pane hidden">
+        <div class="sidebar-card">
+          <div class="sidebar-card-header">
+            <div class="flex items-center gap-2">
+              <span class="icon-bubble">⚡</span>
+              <div>
+                <h2 class="card-title">Transparent Rate Engine</h2>
+                <p class="card-desc">Calculated mathematically from your real targets.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calculated Rate Highlight Box -->
+          <div class="rate-result-box">
+            <div class="flex items-center justify-between mb-2">
+              <span class="genz-sticker sticker-lime">⚡ RECOMMENDED HOURLY RATE</span>
+              <span class="text-2xs text-slate-400 font-mono">Calculated Benchmark</span>
+            </div>
+            <div class="rate-result-main">
+              <span class="rate-currency currency-symbol">$</span>
+              <span id="calc-hourly-rate" class="rate-value">112</span>
+              <span class="rate-period">/ hr</span>
+            </div>
+            <div class="rate-result-sub">
+              <div class="sub-rate-item">
+                <span class="sub-rate-label">Day Rate (8h)</span>
+                <span class="sub-rate-val"><span class="currency-symbol">$</span><span id="calc-day-rate">896</span></span>
+              </div>
+              <span class="rate-divider">•</span>
+              <div class="sub-rate-item">
+                <span class="sub-rate-label">Monthly Retainer</span>
+                <span class="sub-rate-val"><span class="currency-symbol">$</span><span id="calc-retainer-rate">10,752</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Cash-Flow Distribution Bar (Visual Live Feedback) -->
+          <div class="cashflow-card" aria-label="Revenue Allocation Breakdown">
+            <div class="cashflow-header">
+              <span class="cashflow-title">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                Revenue Allocation
+              </span>
+              <span class="genz-sticker sticker-cyan">📊 OPTIMIZED PROFIT MARGIN</span>
+            </div>
+            <div class="cashflow-bar-track">
+              <div id="bar-takehome" class="bar-segment bar-takehome" style="width: 56%;" title="Net Take-Home Pay"></div>
+              <div id="bar-tax" class="bar-segment bar-tax" style="width: 22%;" title="Taxes"></div>
+              <div id="bar-expenses" class="bar-segment bar-expenses" style="width: 5%;" title="Operating Costs"></div>
+              <div id="bar-margin" class="bar-segment bar-margin" style="width: 17%;" title="Profit & Risk Buffer"></div>
+            </div>
+            <div class="cashflow-legend">
+              <div class="legend-item" title="Net take-home pay deposited into your personal account">
+                <span class="legend-dot dot-takehome"></span>
+                <span class="legend-text">Take-Home: <strong id="pct-takehome" class="font-mono">56%</strong></span>
+              </div>
+              <div class="legend-item" title="Estimated tax withholding reserve">
+                <span class="legend-dot dot-tax"></span>
+                <span class="legend-text">Taxes: <strong id="pct-tax" class="font-mono">22%</strong></span>
+              </div>
+              <div class="legend-item" title="Business operations, software & overhead">
+                <span class="legend-dot dot-expenses"></span>
+                <span class="legend-text">Overhead: <strong id="pct-expenses" class="font-mono">5%</strong></span>
+              </div>
+              <div class="legend-item" title="Profit & risk buffer reserve">
+                <span class="legend-dot dot-margin"></span>
+                <span class="legend-text">Buffer: <strong id="pct-margin" class="font-mono">17%</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Sliders -->
+          <div class="space-y-3.5 pt-3 text-xs">
+            
+            <!-- 1. Desired Net Income -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="input-income" class="field-label">1. Desired Net Take-Home Pay</label>
+                <span class="field-value-badge font-mono"><span class="currency-symbol">$</span><input type="number" id="num-income" class="field-num-input" min="0" max="100000000" step="1000" value="85000" aria-label="Desired Net Take-Home Pay"></span>
+              </div>
+              <div class="chips-row" id="income-chips-container">
+                <!-- Dynamically populated per currency -->
+              </div>
+              <input type="range" id="input-income" class="slider" min="1000" max="1000000" step="1000" value="85000">
+              <span class="field-note">What you deposit into your personal account after taxes & costs.</span>
+            </div>
+
+            <!-- 2. Actual Business Expenses -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="input-expenses" class="field-label">2. Annual Business Expenses</label>
+                <span class="field-value-badge font-mono"><span class="currency-symbol">$</span><input type="number" id="num-expenses" class="field-num-input" min="0" step="500" value="8000" aria-label="Annual Business Expenses"></span>
+              </div>
+              <input type="range" id="input-expenses" class="slider" min="0" max="250000" step="500" value="8000">
+              <span class="field-note">Software, laptop hardware, health insurance, retirement, co-working, accountant.</span>
+            </div>
+
+            <!-- 3. Tax Bracket -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="input-tax" class="field-label">3. Estimated Tax Rate</label>
+                <span class="field-value-badge font-mono"><input type="number" id="num-tax" class="field-num-input field-num-sm" min="0" max="85" step="1" value="28" aria-label="Estimated Tax Rate">%</span>
+              </div>
+              <div class="chips-row">
+                <button type="button" class="chip-sm" data-tax="0">0%</button>
+                <button type="button" class="chip-sm" data-tax="15">15%</button>
+                <button type="button" class="chip-sm" data-tax="22">22%</button>
+                <button type="button" class="chip-sm active" data-tax="28">28%</button>
+                <button type="button" class="chip-sm" data-tax="35">35%</button>
+                <button type="button" class="chip-sm" data-tax="45">45%</button>
+              </div>
+              <input type="range" id="input-tax" class="slider" min="0" max="75" step="1" value="28">
+            </div>
+
+            <!-- 4. Time Off Weeks -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="input-weeks-off" class="field-label">4. Vacation & Sick Weeks Off</label>
+                <span class="field-value-badge font-mono"><input type="number" id="num-weeks-off" class="field-num-input field-num-sm" min="0" max="50" step="1" value="5" aria-label="Vacation & Sick Weeks Off"> weeks</span>
+              </div>
+              <input type="range" id="input-weeks-off" class="slider" min="0" max="26" step="1" value="5">
+              <span class="field-note">Leaves <strong id="disp-working-weeks">47</strong> working weeks per calendar year.</span>
+            </div>
+
+            <!-- 5. Weekly Billable Hours -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="input-hours" class="field-label">5. Billable Hours per Week</label>
+                <span class="field-value-badge font-mono"><input type="number" id="num-hours" class="field-num-input field-num-sm" min="1" max="100" step="1" value="24" aria-label="Billable Hours per Week"> hrs/wk</span>
+              </div>
+              <div class="chips-row">
+                <button type="button" class="chip-sm" data-hours="15">Part-Time (15h)</button>
+                <button type="button" class="chip-sm active" data-hours="24">Realistic (24h)</button>
+                <button type="button" class="chip-sm" data-hours="32">High-Capacity (32h)</button>
+              </div>
+              <input type="range" id="input-hours" class="slider" min="1" max="60" step="1" value="24">
+              <span class="field-note">Total annual billable capacity: <strong id="disp-total-hours">1,128</strong> hours.</span>
+            </div>
+
+            <!-- 6. Profit & Risk Buffer Margin -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="input-margin" class="field-label">6. Profit & Risk Buffer Margin</label>
+                <span class="field-value-badge font-mono"><input type="number" id="num-margin" class="field-num-input field-num-sm" min="0" max="200" step="1" value="20" aria-label="Profit & Risk Buffer Margin">%</span>
+              </div>
+              <div class="chips-row">
+                <button type="button" class="chip-sm" data-margin="0">0% (Break-Even)</button>
+                <button type="button" class="chip-sm" data-margin="10">10%</button>
+                <button type="button" class="chip-sm active" data-margin="20">20% (Standard)</button>
+                <button type="button" class="chip-sm" data-margin="30">30%</button>
+                <button type="button" class="chip-sm" data-margin="40">40%</button>
+                <button type="button" class="chip-sm" data-margin="50">50%</button>
+              </div>
+              <input type="range" id="input-margin" class="slider" min="0" max="60" step="1" value="20">
+              <span class="field-note">Protects against scope drift, unbilled admin time & slow months.</span>
+            </div>
+
+            <!-- Transparent Math Breakdown Box -->
+            <div class="math-breakdown-box">
+              <div class="math-title">Exact Mathematical Formula</div>
+              <div class="math-row">
+                <span>Target Net Pay:</span>
+                <span class="font-mono"><span class="currency-symbol">$</span><span id="math-net">85,000</span></span>
+              </div>
+              <div class="math-row">
+                <span>Taxes (<span id="math-tax-pct">28</span>%):</span>
+                <span class="font-mono">+ <span class="currency-symbol">$</span><span id="math-taxes">33,056</span></span>
+              </div>
+              <div class="math-row">
+                <span>Business Costs:</span>
+                <span class="font-mono">+ <span class="currency-symbol">$</span><span id="math-expenses">8,000</span></span>
+              </div>
+              <div class="math-row">
+                <span>Profit Buffer (<span id="math-margin-pct">20</span>%):</span>
+                <span class="font-mono">+ <span class="currency-symbol">$</span><span id="math-margin">25,211</span></span>
+              </div>
+              <div class="math-row math-total">
+                <span>Gross Revenue Needed:</span>
+                <span class="font-mono font-bold"><span class="currency-symbol">$</span><span id="math-gross">151,267</span></span>
+              </div>
+              <div class="math-summary">
+                <span class="currency-symbol">$</span><span id="math-gross-mini">151,267</span> ÷ <span id="math-hours-mini">1,128</span> billable hours = <strong class="text-indigo-600"><span class="currency-symbol">$</span><span id="math-hourly-mini">134</span>/hr</strong>
+              </div>
+            </div>
+
+            <button type="button" id="apply-rates-doc-btn" class="btn btn-secondary w-full btn-sm">
+              ↺ Sync Calculated Rate into Proposal Terms
+            </button>
+
+            <!-- Navigation Footer -->
+            <div class="pt-3 border-t border-slate-200 flex justify-between items-center">
+              <button type="button" class="btn btn-ghost btn-sm prev-step-btn" data-prev="step-project">
+                ← Back
+              </button>
+              <button type="button" class="btn btn-brand btn-sm next-step-btn" data-next="step-terms">
+                Next: Legal Terms ➜
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= STEP 3 PANE: COMMERCIAL & LEGAL TERMS ================= -->
+      <div id="step-terms" class="step-pane hidden">
+        <div class="sidebar-card">
+          <div class="sidebar-card-header">
+            <div class="flex items-center gap-2">
+              <span class="icon-bubble">🛡️</span>
+              <div>
+                <h2 class="card-title">Commercial & Legal Protection</h2>
+                <p class="card-desc">Toggles update the document terms in real time.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3.5 pt-3 text-xs">
+            <!-- Payment Split -->
+            <div>
+              <label for="select-payment-split" class="field-label mb-1 block">Payment Milestone Schedule</label>
+              <select id="select-payment-split" class="input-select-sm">
+                <option value="50_50" selected>50% Deposit upfront, 50% upon final delivery</option>
+                <option value="33_33_34">33% Deposit, 33% Midpoint, 34% Launch</option>
+                <option value="100_upfront">100% Upfront (Sprint / Retainer)</option>
+                <option value="net_15">Net 15 days upon milestone completion</option>
+              </select>
+            </div>
+
+            <!-- Revision Policy -->
+            <div>
+              <label for="select-revisions" class="field-label mb-1 block">Revision Limit Guardrail</label>
+              <select id="select-revisions" class="input-select-sm">
+                <option value="2_rounds" selected>Up to 2 consolidated rounds of revisions</option>
+                <option value="3_rounds">Up to 3 consolidated rounds of revisions</option>
+                <option value="1_round">1 round included; further changes hourly</option>
+              </select>
+            </div>
+
+            <!-- Standard vs Pro Clauses -->
+            <div class="space-y-2 pt-2 border-t border-slate-200">
+              <label class="toggle-row">
+                <input type="checkbox" id="check-validity" checked>
+                <span><strong>14-Day Quote Validity:</strong> Pricing valid for 14 calendar days.</span>
+              </label>
+
+              <label class="toggle-row">
+                <input type="checkbox" id="check-late-fee">
+                <span><strong>Late Fee Protection:</strong> 1.5% monthly penalty on overdue balances.</span>
+              </label>
+
+              <!-- Pro Gated Clauses -->
+              <div class="pro-clause-item">
+                <label class="toggle-row">
+                  <input type="checkbox" id="check-scope-guard" checked>
+                  <span><strong>Scope Creep Protection:</strong> Additions billed at <span class="currency-symbol">$</span><span class="sync-rate-inline">112</span>/hr.</span>
+                </label>
+                <span class="pro-tag-badge">★ Pro Clause</span>
+              </div>
+
+              <div class="pro-clause-item">
+                <label class="toggle-row">
+                  <input type="checkbox" id="check-ip-rights" checked>
+                  <span><strong>IP Release on Full Payment:</strong> Rights transfer only after final payment.</span>
+                </label>
+                <span class="pro-tag-badge">★ Pro Clause</span>
+              </div>
+            </div>
+
+            <!-- Navigation Footer -->
+            <div class="pt-3 border-t border-slate-200 flex justify-between items-center">
+              <button type="button" class="btn btn-ghost btn-sm prev-step-btn" data-prev="step-pricing">
+                ← Back
+              </button>
+              <button type="button" id="sidebar-download-btn" class="btn btn-emerald btn-sm">
+                Download PDF Now 🖨️
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Reset Button -->
+      <div class="text-center pt-1">
+        <button type="button" id="reset-all-btn" class="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer">
+          Reset all inputs to defaults
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- RIGHT MAIN: Live WYSIWYG Editable Proposal Paper -->
+    <section class="document-section" id="document-section" aria-label="Editable Proposal Document">
+      
+      <!-- Top Paper Toolbar with Visual Editing Instructions -->
+      <div class="edit-hint-pill">
+        <div class="flex items-center gap-2">
+          <span class="hint-dot"></span>
+          <span><strong>Interactive Canvas:</strong> Click any text or price directly below to edit. Everything stays in sync with the left form.</span>
+        </div>
+        
+        <div class="theme-switch-group">
+          <label for="theme-selector" class="text-xs font-semibold text-slate-600">Style:</label>
+          <select id="theme-selector" class="select-pill-sm" aria-label="Proposal Style Theme">
+            <option value="theme-modern" selected>Modern Clean (Free)</option>
+            <option value="theme-slate">🔒 Midnight Slate (Pro Only)</option>
+            <option value="theme-editorial">🔒 Warm Editorial (Pro Only)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Smart Scope & Profit Shield (Contract Intelligence HUD) -->
+      <div id="scope-shield-card" class="scope-shield-card no-print" aria-label="Contract Health & Risk Score">
+        <div class="scope-shield-header">
+          <div class="flex items-center gap-2">
+            <div class="shield-icon-badge">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <div class="shield-title">Smart Scope & Profit Shield</div>
+              <div class="shield-subtitle">Commercial Terms & Revenue Protection Audit</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="genz-sticker sticker-pink">SCOPE PROTECTED 🛡️</span>
+            <span class="shield-score-label">Health Score:</span>
+            <span id="shield-score-badge" class="shield-score-pill score-high">96/100 • Rock Solid</span>
+          </div>
+        </div>
+        <div class="shield-pills-row">
+          <span id="shield-pill-scope" class="shield-mini-pill pill-active" title="Additional client requests billed at your calculated hourly rate">
+            ✓ Scope Creep Guard Active
+          </span>
+          <span id="shield-pill-ip" class="shield-mini-pill pill-active" title="Intellectual property transfers strictly after 100% final payment">
+            ✓ IP Rights Safe
+          </span>
+          <span id="shield-pill-revisions" class="shield-mini-pill pill-active" title="Revisions strictly capped to 2 consolidated rounds">
+            ✓ 2-Round Revision Cap
+          </span>
+          <span id="shield-pill-margin" class="shield-mini-pill pill-active" title="Net margin and tax reserves calculated accurately">
+            ✓ Healthy Take-Home Margin
+          </span>
+        </div>
+      </div>
+
+      <!-- Live Project Telemetry Strip -->
+      <div id="telemetry-strip" class="telemetry-strip no-print" aria-label="Live Project Telemetry">
+        <div class="telemetry-cell">
+          <span class="telemetry-label">Est. Billable Effort</span>
+          <span id="telemetry-effort" class="telemetry-val font-mono">~76 hrs (~2.4 wks)</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">Deposit Due on Signing</span>
+          <span id="telemetry-deposit" class="telemetry-val telemetry-accent font-mono">$5,250</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">Net Take-Home / Hr</span>
+          <span id="telemetry-cushion" class="telemetry-val telemetry-good font-mono">$75/hr (67% net)</span>
+        </div>
+      </div>
+
+      <!-- The Printable Document Paper (Directly Editable) -->
+      <article id="proposal-document" class="document-paper theme-modern">
+        
+        <!-- Header Info -->
+        <header class="doc-header">
+          <div class="flex items-start gap-4">
+            
+            <!-- Logo / Avatar Box with Pro Custom Logo Upload -->
+            <div class="agency-avatar-container">
+              <div class="agency-avatar" id="agency-avatar-box" title="Click to upload custom logo">
+                <span id="agency-avatar-text">AM</span>
+                <img id="custom-logo-img" class="custom-logo-img hidden" alt="Agency Logo">
+                <span class="logo-upload-hint">Upload Logo</span>
+              </div>
+              <input type="file" id="logo-file-input" accept="image/png,image/jpeg,image/webp" class="hidden">
+            </div>
+
+            <div>
+              <div class="editable-field text-2xl font-black text-slate-900 leading-tight" id="doc-freelancer-name" contenteditable="true" spellcheck="false" title="Click to edit your name" data-placeholder="Your Full Name">
+                Alex Morgan
+              </div>
+              <div class="editable-field text-sm font-semibold text-slate-600 mt-0.5" id="doc-freelancer-role" contenteditable="true" spellcheck="false" title="Click to edit your title" data-placeholder="Your Professional Role">
+                Senior Full-Stack Web Developer
+              </div>
+              <div class="editable-field text-xs text-slate-500 mt-1" id="doc-freelancer-contact" contenteditable="true" spellcheck="false" title="Click to edit contact info" data-placeholder="Email • Phone or Website">
+                alex@solostudio.dev • www.alexmorgan.dev
+              </div>
+            </div>
+          </div>
+          
+          <div class="text-right">
+            <span class="doc-badge">Scope of Work & Agreement</span>
+            <div class="text-xs text-slate-500 mt-2 font-mono">
+              Date: <span id="doc-date">Nov 1, 2026</span>
+            </div>
+            <div class="text-xs text-slate-500 font-mono">
+              Ref: <span id="doc-ref-code">FF-2026-402</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Client & Project Metadata -->
+        <div class="doc-client-grid">
+          <div class="client-card">
+            <span class="meta-label">Prepared Exclusively For:</span>
+            <div class="editable-field font-bold text-slate-900 text-sm" id="doc-client-name" contenteditable="true" spellcheck="false" title="Click to edit client contact" data-placeholder="Client Contact Person">
+              Sarah Jenkins
+            </div>
+            <div class="editable-field text-xs text-slate-600 mt-0.5" id="doc-client-company" contenteditable="true" spellcheck="false" title="Click to edit company name" data-placeholder="Client Company Name">
+              Nexus Growth Labs Inc.
+            </div>
+          </div>
+          <div class="client-card">
+            <span class="meta-label">Project Identifier:</span>
+            <div class="editable-field font-bold text-slate-900 text-sm leading-snug" id="doc-project-title" contenteditable="true" spellcheck="false" title="Click to edit project title" data-placeholder="Project Title">
+              Full-Stack Web App & API Development
+            </div>
+          </div>
+        </div>
+
+        <!-- Executive Summary -->
+        <div class="doc-section">
+          <span class="section-title">1. Project Overview & Objective</span>
+          <div class="editable-field doc-body-text" id="doc-project-summary" contenteditable="true" spellcheck="false" title="Click to edit summary" data-placeholder="Briefly describe what problem this project solves...">
+            Design, architect, and build a high-performance web application with authentication, database integration, and automated CI/CD deployment.
+          </div>
+        </div>
+
+        <!-- Scope & Milestones Deliverables Table -->
+        <div class="doc-section">
+          <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+            <span class="section-title">2. Scope of Deliverables & Milestones</span>
+            <div class="flex items-center gap-1.5 no-print flex-wrap">
+              <span class="quick-add-label">Quick Add:</span>
+              <button type="button" class="btn-quick-item" data-item="discovery">+ Discovery</button>
+              <button type="button" class="btn-quick-item" data-item="design">+ UI Design</button>
+              <button type="button" class="btn-quick-item" data-item="build">+ Core Build</button>
+              <button type="button" class="btn-quick-item" data-item="qa">+ QA & Launch</button>
+              <button type="button" id="btn-add-milestone" class="btn btn-secondary btn-xs" title="Add custom milestone line item">
+                + Custom Item
+              </button>
+            </div>
+          </div>
+
+          <table class="milestone-table">
+            <thead>
+              <tr>
+                <th class="th-phase">Phase</th>
+                <th class="th-item">Milestone / Scope Deliverables (Click text to edit)</th>
+                <th class="th-price">Investment</th>
+                <th class="th-action no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="milestones-tbody">
+              <!-- Dynamically rendered editable rows -->
+            </tbody>
+            <tfoot>
+              <tr class="total-row">
+                <td colspan="2" class="total-label">Total Project Investment:</td>
+                <td class="total-amount font-mono">
+                  <span class="currency-symbol">$</span><span id="doc-grand-total">10,500</span>
+                </td>
+                <td class="no-print"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Protective Terms & Conditions -->
+        <div class="doc-section">
+          <span class="section-title">3. Operating Agreement & Commercial Terms</span>
+          <ul id="doc-terms-list" class="doc-terms-ul">
+            <!-- Dynamically populated from left toggles or editable -->
+          </ul>
+        </div>
+
+        <!-- Signatures Sign-Off -->
+        <div class="doc-signatures">
+          <div class="sig-block">
+            <div class="sig-line"></div>
+            <span class="sig-label">Prepared by:</span>
+            <div class="editable-field font-bold text-slate-800 text-xs" id="doc-sig-freelancer" contenteditable="true" spellcheck="false">
+              Alex Morgan
+            </div>
+          </div>
+          <div class="sig-block">
+            <div class="sig-line"></div>
+            <span class="sig-label">Approved & Accepted by:</span>
+            <div class="editable-field font-bold text-slate-800 text-xs" id="doc-sig-client" contenteditable="true" spellcheck="false">
+              Sarah Jenkins, Nexus Growth Labs Inc.
+            </div>
+            <!-- Digital Acceptance Stamp & Action -->
+            <div class="sig-action-box no-print">
+              <button type="button" id="btn-digital-sign" class="btn btn-secondary btn-xs">
+                ✍️ Accept & Sign Digitally
+              </button>
+            </div>
+            <div id="sig-verified-badge" class="sig-verified-badge hidden">
+              <div class="badge-seal">✓</div>
+              <div>
+                <div class="badge-status">Digitally Accepted & Sealed</div>
+                <div class="badge-meta font-mono" id="sig-verified-meta">Timestamp: Nov 17, 2026 • Verified Hash: FF-8B29-SAFE</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </article>
+
+    </section>
+
+  </main>
+
+  <!-- ================= COMMAND PALETTE MODAL (⌘K / Ctrl+K) ================= -->
+  <dialog id="command-palette-dialog" class="cmd-palette-dialog" closedby="any" aria-label="Command Palette">
+    <div class="cmd-inner">
+      <div class="cmd-search-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="cmd-search-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="cmd-search-input" class="cmd-search-input" maxlength="120" placeholder="Type a command or jump to feature (e.g. theme, currency, pdf, preset, sign)..." autofocus autocomplete="off">
+        <kbd class="kbd-pill">ESC</kbd>
+      </div>
+      <div class="cmd-list" id="cmd-list">
+        <!-- Dynamically rendered and filterable items -->
+      </div>
+      <div class="cmd-footer">
+        <div class="flex items-center gap-3 text-2xs text-slate-400">
+          <span><kbd class="kbd-pill">↑↓</kbd> Navigate</span>
+          <span><kbd class="kbd-pill">↵</kbd> Select</span>
+          <span><kbd class="kbd-pill">ESC</kbd> Close</span>
+        </div>
+        <span class="text-2xs text-slate-500 font-mono">FreelanceFlow Commands</span>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ================= CLIENT EMAIL PITCH & OUTREACH MODAL ================= -->
+  <dialog id="pitch-modal" class="modern-dialog pitch-dialog" closedby="any" aria-label="Client Outreach Generator">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <div class="flex items-center gap-2">
+          <span class="badge-brand">✉️ Client Outreach Studio</span>
+          <h3 class="dialog-title">Client Email Pitch & Proposal Summary</h3>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn-close" aria-label="Close dialog">✕</button>
+        </form>
+      </div>
+      <div class="dialog-body space-y-3 pt-3">
+        <p class="text-xs text-slate-400">
+          Ready to send to your client! Copy and paste directly into Gmail, Outlook, or Slack alongside your proposal.
+        </p>
+        <div class="pitch-preview-box">
+          <pre id="pitch-preview-text" class="pitch-preview-text font-mono"></pre>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 flex-wrap">
+          <button type="button" id="btn-ai-personalize-pitch" class="btn btn-ai btn-sm">
+            ✨ AI Personalize Pitch
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-copy-pitch-markdown" class="btn btn-secondary btn-sm">
+              📋 Copy Markdown Format
+            </button>
+            <button type="button" id="btn-copy-pitch-email" class="btn btn-emerald btn-sm">
+              ✉️ Copy Email Pitch
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ================= DIGITAL SIGNATURE & ACCEPTANCE MODAL ================= -->
+  <dialog id="signature-dialog" class="modern-dialog" closedby="any" aria-label="Digital Signature Sign-Off">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <div class="flex items-center gap-2">
+          <span class="badge-brand">✍️ Digital Sign-Off</span>
+          <h3 class="dialog-title">Accept & Sign Proposal</h3>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn-close" aria-label="Close dialog">✕</button>
+        </form>
+      </div>
+      <div class="dialog-body space-y-4 pt-3">
+        <p class="text-xs text-slate-400">
+          Sign to finalize and accept the commercial terms and milestone scope for <strong id="sig-dialog-project" class="text-slate-200"></strong>.
+        </p>
+        <div>
+          <label for="input-sig-name" class="field-label mb-1 block">Full Legal Name / Signee</label>
+          <input type="text" id="input-sig-name" class="input-text-sm" maxlength="120" placeholder="e.g. Sarah Jenkins" value="Sarah Jenkins">
+        </div>
+        <div>
+          <span class="field-label mb-1 block">Signature Calligraphy Preview:</span>
+          <div class="sig-cursive-preview" id="sig-cursive-preview">Sarah Jenkins</div>
+        </div>
+        <div class="sig-verification-note">
+          🕒 Local timestamp and reference ID will be recorded on the agreement (for convenience; consult local law for formal e-signatures).
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <form method="dialog"><button type="submit" class="btn btn-ghost btn-sm">Cancel</button></form>
+          <button type="button" id="btn-confirm-sign" class="btn btn-emerald btn-sm">
+            ✓ Sign & Seal Agreement
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ================= AI NEGOTIATION & OBJECTION COACH MODAL ================= -->
+  <dialog id="coach-modal" class="modern-dialog pitch-dialog" closedby="any" aria-label="AI Negotiation Coach">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <div class="flex items-center gap-2">
+          <span class="badge-brand">🛡️ AI Negotiation Coach</span>
+          <h3 class="dialog-title">Client Objection Playbook</h3>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn-close" aria-label="Close dialog">✕</button>
+        </form>
+      </div>
+      <div class="dialog-body space-y-3 pt-3">
+        <p class="text-xs text-slate-400">
+          Tailored scripts anchored to your live proposal total, hourly rate, and payment terms.
+        </p>
+        <div id="coach-scripts-container" class="space-y-2.5">
+          <div class="coach-empty text-xs text-slate-400 p-4 text-center">
+            Click <strong>Generate Playbook</strong> to craft custom responses with Anna AI.
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-generate-coach" class="btn btn-ai btn-sm">
+            ✨ Generate Playbook
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Essential Storage & Privacy Notice (Non-intrusive, no tracking cookies) -->
+  <div id="storage-consent-banner" class="storage-banner no-print hidden" role="region" aria-label="Storage and Privacy Notice">
+    <span>🔒 <strong>Privacy-First:</strong> Zero tracking cookies or ads. Your proposals stay in your Anna App storage.</span>
+    <div class="flex items-center gap-2">
+      <button type="button" id="btn-open-legal-banner" class="btn btn-secondary btn-xs">Privacy &amp; Terms</button>
+      <button type="button" id="btn-accept-storage" class="btn btn-brand btn-xs">Got it</button>
+    </div>
+  </div>
+
+  <!-- Studio Legal & Data Controls Footer -->
+  <footer class="studio-legal-footer no-print" aria-label="Legal and Privacy">
+    <span>FreelanceFlow Studio • 100% Free &amp; Open Utility • No Hidden Fees • Zero Tracking Cookies</span>
+    <div class="flex items-center gap-3 flex-wrap">
+      <button type="button" id="btn-open-legal" class="legal-footer-link">Privacy Policy &amp; Terms</button>
+      <button type="button" id="btn-footer-delete-data" class="legal-footer-link legal-danger-link">Delete My Data</button>
+    </div>
+  </footer>
+
+  <!-- ================= LEGAL, PRIVACY & DATA DELETION MODAL ================= -->
+  <dialog id="legal-modal" class="modern-dialog pitch-dialog" closedby="any" aria-label="Privacy Policy, Terms, and Data Controls">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <div class="flex items-center gap-2">
+          <span class="badge-brand">⚖️ Legal &amp; Privacy</span>
+          <h3 class="dialog-title">Privacy, Terms &amp; Your Data</h3>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn-close" aria-label="Close dialog">✕</button>
+        </form>
+      </div>
+      <div class="dialog-body space-y-3 pt-3 text-xs leading-relaxed">
+        <div class="coach-card">
+          <div class="coach-card-title">1. Privacy &amp; Cookie Policy</div>
+          <p class="mt-1">We collect only the proposal and rate inputs you type so they can be saved in your personal Anna App storage (or browser localStorage in standalone mode). We use <strong>zero advertising or analytics cookies</strong>, zero third-party ad SDKs, and send zero marketing emails (no unsubscribe needed).</p>
+        </div>
+        <div class="coach-card">
+          <div class="coach-card-title">2. Terms of Service, Fees &amp; Age Notice</div>
+          <p class="mt-1">FreelanceFlow Studio is <strong>100% free</strong> with no hidden fees, subscriptions, or paid tiers (no refunds apply). Proposals and SOW clauses are informational templates, not formal legal or tax advice. Intended for users aged 13+ (or legal age to contract); not directed at children under 13.</p>
+        </div>
+        <div class="coach-card">
+          <div class="coach-card-title">3. Publisher &amp; Your Data Rights</div>
+          <p class="mt-1">Published by the FreelanceFlow Studio creator on Anna AI OS. You can permanently erase all saved proposals, drafts, and uploaded logos at any time:</p>
+          <div class="mt-2">
+            <button type="button" id="btn-delete-all-data" class="btn btn-secondary btn-sm legal-danger-btn">
+              🗑️ Delete All Saved Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Confetti Celebration Canvas -->
+  <div id="confetti-container" class="confetti-container" aria-hidden="true"></div>
+
+  <!-- Anna App SDK Bridge + Application Logic -->
+  <script type="module" src="anna-bridge.js"></script>
+  <script src="app.js?v=6.2"></script>
+</body>
+</html>
