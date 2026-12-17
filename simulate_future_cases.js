@@ -668,6 +668,106 @@ async function main() {
     assert.strictEqual(goodEnv.exports.appState.customLogoUrl, goodLogo);
   });
 
+  // (h) Anna Operating Standards Compliance
+  console.log('\n[h] Anna Operating Standards Compliance');
+
+  await test('all AI buttons in bundle/index.html display upfront Energy estimates and 0 Energy Tier-0 indicator', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'bundle', 'index.html'), 'utf8');
+    const expectedButtons = [
+      { id: 'open-coach-btn', estimate: '~2 Energy' },
+      { id: 'btn-ai-draft-scope', estimate: '~2 Energy' },
+      { id: 'btn-ai-polish-summary', estimate: '~1 Energy' },
+      { id: 'btn-ai-personalize-pitch', estimate: '~1 Energy' },
+      { id: 'btn-generate-coach', estimate: '~2 Energy' }
+    ];
+    for (const { id, estimate } of expectedButtons) {
+      const btnMatch = html.match(new RegExp(`<button[^>]*id="${id}"[^>]*>[\\s\\S]*?<\\/button>`));
+      assert.ok(btnMatch, `Missing button #${id} in bundle/index.html`);
+      assert.ok(btnMatch[0].includes(estimate), `Button #${id} must include "${estimate}"`);
+      assert.ok(btnMatch[0].includes('energy-pill'), `Button #${id} must include .energy-pill`);
+    }
+    assert.ok(html.includes('0 Energy'), 'bundle/index.html must include a 0 Energy Tier-0 indicator');
+  });
+
+  await test('_completeLLM enforces maxTokens <= 600, prevents concurrent duplicate calls, and trips circuit breaker after 3 failures with 0 retries', async () => {
+    const seenMaxTokens = [];
+    let releasePending = null;
+    let shouldFail = false;
+    let callCount = 0;
+
+    const bridge = loadAnnaBridge({
+      window: { set_title: async () => {} },
+      onThemeChange() {},
+      on() {},
+      storage: { set: async () => {}, delete: async () => {} },
+      llm: {
+        complete: async ({ messages, maxTokens }) => {
+          callCount += 1;
+          seenMaxTokens.push(maxTokens);
+          if (releasePending === 'hold') {
+            await new Promise((resolve) => {
+              releasePending = resolve;
+            });
+          }
+          if (shouldFail) {
+            throw new Error('simulated upstream error');
+          }
+          const text = messages[0].content.text;
+          if (text.includes('objections')) {
+            return { content: { text: JSON.stringify({ objections: [{ title: 'T', trigger: 'Q', script: 'S' }] }) } };
+          }
+          if (text.includes('deliverables')) {
+            return { content: { text: JSON.stringify({ summary: 'Sum', timeline: '2w', deliverables: [{ title: 'D', desc: 'Desc', priceUSD: 500 }] }) } };
+          }
+          return { content: { text: 'Ok' } };
+        }
+      }
+    });
+    await new Promise((r) => setTimeout(r, 20));
+
+    // 1. Verify maxTokens <= 600 across all 4 AI methods
+    await bridge.draftScopeWithAI({ projectTitle: 'Test' });
+    await bridge.personalizePitchWithAI({ projectTitle: 'Test' });
+    await bridge.polishSummaryWithAI({ projectTitle: 'Test', draftSummary: 'Draft' });
+    await bridge.generateNegotiationCoach({ projectTitle: 'Test' });
+    assert.deepStrictEqual(seenMaxTokens, [550, 320, 180, 450]);
+    assert.ok(seenMaxTokens.every((t) => t <= 600), 'All AI methods must keep maxTokens <= 600');
+
+    // 2. Verify duplicate-call / in-flight lock
+    releasePending = 'hold';
+    const firstCall = bridge._completeLLM('hello', 100, 'Test Call');
+    await new Promise((r) => setTimeout(r, 5));
+    await assert.rejects(
+      () => bridge._completeLLM('hello again', 100, 'Test Call'),
+      /already in progress/i
+    );
+    releasePending();
+    await firstCall;
+
+    // 3. Verify circuit breaker trips after 3 consecutive failures with 0 retries
+    callCount = 0;
+    shouldFail = true;
+    await assert.rejects(() => bridge._completeLLM('f1', 100, 'CB Test'), /simulated upstream error/i);
+    await assert.rejects(() => bridge._completeLLM('f2', 100, 'CB Test'), /simulated upstream error/i);
+    await assert.rejects(() => bridge._completeLLM('f3', 100, 'CB Test'), /paused.*Energy balance/i);
+    assert.strictEqual(callCount, 3, 'Must execute exactly 3 calls with 0 automatic retries');
+
+    // 4th call during cooldown must be blocked immediately without calling runtime.llm.complete
+    await assert.rejects(() => bridge._completeLLM('f4', 100, 'CB Test'), /paused.*Energy balance/i);
+    assert.strictEqual(callCount, 3, 'Circuit breaker must block calls during cooldown');
+  });
+
+  await test('buildStandaloneSowHtml escapes untrusted text and renders printable SOW', () => {
+    appState.items = [
+      { title: '<script>alert(1)</script>Phase 1', desc: 'Clean deliverable', price: 1500 }
+    ];
+    const html = appCtx.buildStandaloneSowHtml();
+    assert.ok(html.includes('<!DOCTYPE html>'));
+    assert.ok(!html.includes('<script>alert(1)</script>'), 'Must escape script tags');
+    assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;Phase 1'));
+    assert.ok(html.includes('1,500'));
+  });
+
   console.log(`\nSummary: ${passed} passed, ${failed} failed\n`);
   if (failed > 0) process.exit(1);
 }

@@ -460,6 +460,137 @@ function formatMoney(num) {
   return Math.round(num).toLocaleString(c.locale);
 }
 
+function buildStandaloneSowHtml() {
+  const curr = CURRENCIES[appState.currentCurrency] || CURRENCIES.USD;
+  const title = DOM.docProjectTitle?.textContent?.trim() || 'Statement of Work';
+  const summary = DOM.docProjectSummary?.textContent?.trim() || '';
+  const freelancerName = DOM.docFreelancerName?.textContent?.trim() || 'Freelancer';
+  const freelancerRole = DOM.docFreelancerRole?.textContent?.trim() || '';
+  const freelancerContact = DOM.docFreelancerContact?.textContent?.trim() || '';
+  const clientName = DOM.docClientName?.textContent?.trim() || 'Client';
+  const clientCompany = DOM.docClientCompany?.textContent?.trim() || '';
+  const docDate = DOM.docDate?.textContent?.trim() || '';
+  const refCode = DOM.docRefCode?.textContent?.trim() || 'FF-SOW';
+  const grandTotal = DOM.docGrandTotal?.textContent?.trim() || '0';
+  const sigFreelancer = DOM.docSigFreelancer?.textContent?.trim() || freelancerName;
+  const sigClient = DOM.docSigClient?.textContent?.trim() || clientName;
+
+  const rowsHtml = appState.items.map((item, idx) => {
+    const phase = String(idx + 1).padStart(2, '0');
+    const price = formatMoney(sanitizePrice(item.price));
+    return `<tr>
+      <td>${phase}</td>
+      <td><strong>${escapeHtml(item.title)}</strong><div class="desc">${escapeHtml(item.desc)}</div></td>
+      <td class="num">${escapeHtml(curr.symbol)}${escapeHtml(price)}</td>
+    </tr>`;
+  }).join('\n');
+
+  const termsHtml = Array.from(DOM.docTermsList?.querySelectorAll('li') || [])
+    .map((li) => `<li>${escapeHtml(li.textContent.trim())}</li>`)
+    .join('\n');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(title)} — Statement of Work</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #0f172a; max-width: 820px; margin: 36px auto; padding: 0 24px; line-height: 1.5; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .meta { color: #475569; font-size: 13px; margin-bottom: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th { font-size: 12px; text-transform: uppercase; color: #475569; }
+    .num { text-align: right; white-space: nowrap; font-weight: 600; }
+    .desc { color: #475569; font-size: 13px; margin-top: 2px; }
+    .total { text-align: right; font-size: 18px; font-weight: 700; margin: 16px 0 24px; }
+    .sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
+    .sig-box { border-top: 1px solid #94a3b8; padding-top: 8px; font-size: 13px; }
+    @media print { body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <h1>${escapeHtml(title)}</h1>
+  <div class="meta">
+    <span>Ref: ${escapeHtml(refCode)}</span>
+    <span>Date: ${escapeHtml(docDate)}</span>
+  </div>
+  <div class="parties">
+    <div>
+      <div class="label">Prepared By</div>
+      <div><strong>${escapeHtml(freelancerName)}</strong></div>
+      <div>${escapeHtml(freelancerRole)}</div>
+      <div>${escapeHtml(freelancerContact)}</div>
+    </div>
+    <div>
+      <div class="label">Prepared For</div>
+      <div><strong>${escapeHtml(clientName)}</strong></div>
+      <div>${escapeHtml(clientCompany)}</div>
+    </div>
+  </div>
+  <p>${escapeHtml(summary)}</p>
+  <table>
+    <thead><tr><th>Phase</th><th>Deliverable</th><th class="num">Fee</th></tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <div class="total">Total Investment: ${escapeHtml(curr.symbol)}${escapeHtml(grandTotal)}</div>
+  ${termsHtml ? `<h3>Terms &amp; Conditions</h3><ul>${termsHtml}</ul>` : ''}
+  <div class="sigs">
+    <div class="sig-box"><strong>Provider:</strong> ${escapeHtml(sigFreelancer)}</div>
+    <div class="sig-box"><strong>Client:</strong> ${escapeHtml(sigClient)}</div>
+  </div>
+</body>
+</html>`;
+}
+
+function downloadStandaloneSowFile() {
+  const html = buildStandaloneSowHtml();
+  const ref = (DOM.docRefCode?.textContent?.trim() || 'FreelanceFlow-SOW').replace(/[^a-zA-Z0-9_-]+/g, '-');
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${ref}.html`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportOrPrintProposal() {
+  const inIframe = (() => {
+    try { return window.self !== window.top; } catch (_) { return true; }
+  })();
+
+  let printInvoked = false;
+  try {
+    if (typeof window.print === 'function') {
+      window.print();
+      printInvoked = true;
+    }
+  } catch (_) {
+    printInvoked = false;
+  }
+
+  // Inside sandboxed iframes (such as Anna AI OS), window.print() may be silently suppressed.
+  // Also download a self-contained printable SOW HTML file so export always succeeds.
+  if (inIframe || !printInvoked) {
+    try {
+      downloadStandaloneSowFile();
+      showToast(
+        printInvoked
+          ? 'Print opened — printable SOW (.html) also saved as backup.'
+          : 'Printable SOW (.html) downloaded — open in browser to Save as PDF.',
+        '📄'
+      );
+    } catch (_) {
+      showToast('Use Ctrl+P / Cmd+P to save this proposal as a PDF.', '🖨️');
+    }
+  }
+}
+
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -1274,7 +1405,7 @@ function setupEventListeners() {
   });
 
   if (DOM.sidebarDownloadBtn) {
-    DOM.sidebarDownloadBtn.addEventListener('click', () => window.print());
+    DOM.sidebarDownloadBtn.addEventListener('click', () => exportOrPrintProposal());
   }
 
   // Focus View / Zen Mode Toggle
@@ -1513,7 +1644,7 @@ function setupEventListeners() {
 
   // Print / PDF Button
   DOM.printPdfBtn.addEventListener('click', () => {
-    window.print();
+    exportOrPrintProposal();
   });
 
   // Studio Theme Mode (Dark by Default / Light)
@@ -1646,7 +1777,7 @@ const COMMANDS = [
   { id: 'focus', icon: '👁️', title: 'Toggle Zen Focus View', desc: 'Expand document canvas full-width (F)', action: () => DOM.toggleFocusBtn.click() },
   { id: 'pitch', icon: '✉️', title: 'Generate Client Email Pitch', desc: 'Copy professional outreach cover letter', action: () => openPitchModal() },
   { id: 'coach', icon: '🛡️', title: 'AI Negotiation & Objection Coach', desc: 'Get tailored replies to client pushbacks', action: () => document.getElementById('open-coach-btn')?.click() },
-  { id: 'pdf', icon: '🖨️', title: 'Download Vector PDF Agreement', desc: 'Print clean vector document (⌘P)', action: () => window.print() },
+  { id: 'pdf', icon: '🖨️', title: 'Download Vector PDF Agreement', desc: 'Print clean vector document (⌘P)', action: () => exportOrPrintProposal() },
   { id: 'copy', icon: '📋', title: 'Copy Proposal Text', desc: 'Markdown & Plaintext for Notion/Slack', action: () => DOM.copyMarkdownBtn.click() },
   { id: 'sign', icon: '✍️', title: 'Accept & Sign Proposal', desc: 'Affix digital cryptographic seal', action: () => openSignatureDialog() },
   { id: 'curr_usd', icon: '🇺🇸', title: 'Currency: USD ($)', desc: 'United States Dollar', action: () => switchCurrency('USD') },
@@ -2163,7 +2294,7 @@ function setupProStudioUpgrades() {
         showToast('Open inside Anna AI OS to polish summary with AI.', 'ℹ️');
         return;
       }
-      const orig = btnPolish.textContent;
+      const origHTML = btnPolish.innerHTML;
       btnPolish.disabled = true;
       btnPolish.textContent = '⏳ Polishing...';
       try {
@@ -2182,7 +2313,7 @@ function setupProStudioUpgrades() {
         showToast(err.message || 'Could not polish summary.', '⚠️');
       } finally {
         btnPolish.disabled = false;
-        btnPolish.textContent = orig;
+        btnPolish.innerHTML = origHTML;
       }
     });
   }
@@ -2208,7 +2339,7 @@ function setupProStudioUpgrades() {
         showToast('Open inside Anna AI OS to run AI Negotiation Coach.', 'ℹ️');
         return;
       }
-      const orig = btnGenCoach.textContent;
+      const origHTML = btnGenCoach.innerHTML;
       btnGenCoach.disabled = true;
       btnGenCoach.textContent = '⏳ Crafting Playbook...';
       try {
@@ -2269,7 +2400,7 @@ function setupProStudioUpgrades() {
         showToast(err.message || 'Could not generate playbook.', '⚠️');
       } finally {
         btnGenCoach.disabled = false;
-        btnGenCoach.textContent = orig;
+        btnGenCoach.innerHTML = origHTML;
       }
     });
   }
@@ -2497,7 +2628,7 @@ function setupAnnaIntegration() {
         showToast('Open inside Anna AI OS to use AI Scope Drafting.', 'ℹ️');
         return;
       }
-      const origLabel = btnAiDraftScope.textContent;
+      const origHTML = btnAiDraftScope.innerHTML;
       btnAiDraftScope.disabled = true;
       btnAiDraftScope.textContent = '⏳ Drafting Scope with Anna AI...';
       try {
@@ -2529,7 +2660,7 @@ function setupAnnaIntegration() {
         showToast(err.message || 'Could not draft scope with AI.', '⚠️');
       } finally {
         btnAiDraftScope.disabled = false;
-        btnAiDraftScope.textContent = origLabel;
+        btnAiDraftScope.innerHTML = origHTML;
       }
     });
   }
@@ -2541,7 +2672,7 @@ function setupAnnaIntegration() {
         showToast('Open inside Anna AI OS to personalize pitch with AI.', 'ℹ️');
         return;
       }
-      const origLabel = btnAiPersonalizePitch.textContent;
+      const origHTML = btnAiPersonalizePitch.innerHTML;
       btnAiPersonalizePitch.disabled = true;
       btnAiPersonalizePitch.textContent = '⏳ Writing Pitch...';
       try {
@@ -2564,7 +2695,7 @@ function setupAnnaIntegration() {
         showToast(err.message || 'Could not personalize pitch.', '⚠️');
       } finally {
         btnAiPersonalizePitch.disabled = false;
-        btnAiPersonalizePitch.textContent = origLabel;
+        btnAiPersonalizePitch.innerHTML = origHTML;
       }
     });
   }

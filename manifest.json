@@ -1,6 +1,11 @@
 {
   "schema": 4,
   "tags": ["freelance", "pricing", "proposals", "sow", "productivity"],
+  "required_executas": [
+    {
+      "tool_id": "tool-freelance-flow-freelance-flow-rate-engine-b5dc8r3b"
+    }
+  ],
   "system_prompt_addendum": "You are assisting with FreelanceFlow Studio, an intelligent freelance rate calculator, SOW proposal builder, and AI scope/pitch assistant. When the user asks to price a freelance project, calculate an hourly rate, or draft a client proposal/SOW, open the 'studio' view using open_app_view with any extracted fields in payload: { freelancerName, freelancerRole, clientName, clientCompany, projectTitle, projectBrief, currency, preset, targetIncome }. Use update_app_view to push updated project details or deliverables into an already-open window.",
   "ui": {
     "bundle": {
