@@ -7,7 +7,7 @@
   <title>FreelanceFlow Studio | Intelligent Rate Engine & Client Proposal Studio</title>
   <meta name="description" content="Calculate your true freelance hourly rate with multi-currency conversion (USD, EUR, GBP, INR, CAD, AUD), and create high-converting, executive proposals in a comfortable, guided workspace.">
   
-  <link rel="stylesheet" href="style.css?v=6.2">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body class="antialiased selection:bg-lime-400 selection:text-black">
 
@@ -83,9 +83,8 @@
         </button>
 
         <!-- AI Negotiation Coach -->
-        <button type="button" id="open-coach-btn" class="btn btn-ai btn-sm" title="Generate AI responses to client pricing & scope objections">
+        <button type="button" id="open-coach-btn" class="btn btn-ai btn-sm" title="Open AI Negotiation Coach (0 Energy to open)">
           <span>🛡️ AI Coach</span>
-          <span class="energy-pill">~2 Energy</span>
         </button>
 
         <button type="button" id="copy-markdown-btn" class="btn btn-secondary btn-sm" title="Copy proposal text to clipboard">
@@ -93,9 +92,9 @@
           <span class="btn-text">Copy Text</span>
         </button>
 
-        <button type="button" id="print-pdf-btn" class="btn btn-emerald btn-sm" title="Download or print vector-sharp PDF (Press Ctrl+P)">
+        <button type="button" id="print-pdf-btn" class="btn btn-emerald btn-sm" title="Print or Save as PDF (in sandboxed windows, downloads a printable .html SOW to print to PDF)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
-          <span>Download PDF</span>
+          <span>Print / Save PDF</span>
           <kbd class="kbd-pill kbd-pill-emerald no-print">⌘P</kbd>
         </button>
       </div>
@@ -555,8 +554,8 @@
               <button type="button" class="btn btn-ghost btn-sm prev-step-btn" data-prev="step-pricing">
                 ← Back
               </button>
-              <button type="button" id="sidebar-download-btn" class="btn btn-emerald btn-sm">
-                Download PDF Now 🖨️
+              <button type="button" id="sidebar-download-btn" class="btn btn-emerald btn-sm" title="Print or Save as PDF (in sandboxed windows, downloads a printable .html SOW)">
+                Print / Save PDF 🖨️
               </button>
             </div>
           </div>
@@ -953,7 +952,7 @@
       <div class="dialog-body space-y-3 pt-3 text-xs leading-relaxed">
         <div class="coach-card">
           <div class="coach-card-title">1. Privacy &amp; Cookie Policy</div>
-          <p class="mt-1">We collect only the proposal and rate inputs you type so they can be saved in your personal Anna App storage (or browser localStorage in standalone mode). We use <strong>zero advertising or analytics cookies</strong>, zero third-party ad SDKs, and send zero marketing emails (no unsubscribe needed).</p>
+          <p class="mt-1">We collect only the proposal and rate inputs you type. Inside Anna AI OS, your active proposal and saved drafts sync to your personal <strong>Anna App storage</strong> (<code>anna.storage</code>), while uploaded custom logos and theme preferences remain stored locally in your browser (<code>localStorage</code>). In standalone browser mode, everything stays in <code>localStorage</code>. We use <strong>zero advertising or analytics cookies</strong>, zero third-party ad SDKs, and send zero marketing emails (no unsubscribe needed).</p>
         </div>
         <div class="coach-card">
           <div class="coach-card-title">2. Terms of Service, Fees &amp; Age Notice</div>
@@ -980,6 +979,6 @@
 
   <!-- Anna App SDK Bridge + Application Logic -->
   <script type="module" src="anna-bridge.js"></script>
-  <script src="app.js?v=6.2"></script>
+  <script src="app.js"></script>
 </body>
 </html>

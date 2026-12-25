@@ -6,6 +6,7 @@
 import { AnnaAppRuntime } from "/static/anna-apps/_sdk/latest/index.js";
 
 const STORAGE_KEY = "freelanceflow_state";
+const DRAFTS_STORAGE_KEY = "freelanceflow_saved_drafts";
 const MAX_CONSECUTIVE_FAILURES = 3;
 const COOLDOWN_MS = 30000;
 const LLM_TIMEOUT_MS = 25000;
@@ -13,6 +14,9 @@ const LLM_TIMEOUT_MS = 25000;
 function cleanPromptField(val, maxLen = 500) {
   return String(val ?? "")
     .replace(/[\x00-\x1F\x7F]/g, " ")
+    .replace(/<\/?\s*untrusted_project_data\s*>/gi, "[redacted_tag]")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
     .trim()
     .slice(0, maxLen);
 }
@@ -88,6 +92,7 @@ const AnnaBridge = {
       });
 
       const savedState = anna.runtimeState?.[STORAGE_KEY] ?? null;
+      const savedDrafts = anna.runtimeState?.[DRAFTS_STORAGE_KEY] ?? null;
       window.dispatchEvent(
         new CustomEvent("anna:ready", {
           detail: {
@@ -95,6 +100,7 @@ const AnnaBridge = {
             locale: anna.locale,
             entryPayload: anna.entryPayload || null,
             savedState,
+            savedDrafts,
           },
         })
       );
@@ -120,10 +126,27 @@ const AnnaBridge = {
     }, 350);
   },
 
+  saveDrafts(draftsArray) {
+    if (!this.isConnected || !this.runtime) return;
+    if (!Array.isArray(draftsArray)) return;
+    clearTimeout(this._saveDraftsTimer);
+    this._saveDraftsTimer = setTimeout(async () => {
+      try {
+        await this.runtime.storage.set({
+          key: DRAFTS_STORAGE_KEY,
+          value: draftsArray.slice(0, 15),
+        });
+      } catch (e) {
+        console.warn("[AnnaBridge] storage.set drafts failed:", e);
+      }
+    }, 150);
+  },
+
   async deleteAllData() {
     if (!this.isConnected || !this.runtime) return;
     clearTimeout(this._saveTimer);
-    for (const key of [STORAGE_KEY, "freelanceflow_saved_drafts"]) {
+    clearTimeout(this._saveDraftsTimer);
+    for (const key of [STORAGE_KEY, DRAFTS_STORAGE_KEY]) {
       try {
         await this.runtime.storage.delete({ key });
       } catch (e) {

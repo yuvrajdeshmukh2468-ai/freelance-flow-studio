@@ -31,7 +31,7 @@
     "state_merge": "last_writer_wins"
   },
   "dev": {
-    "fixtures": ["fixtures/*.jsonl"],
+    "fixtures": [],
     "seed_storage": {},
     "user_id": 1
   }

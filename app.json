@@ -2,6 +2,6 @@
   "slug": "freelance-flow",
   "name": "FreelanceFlow Studio",
   "tagline": "Calculate your true freelance rate and draft AI-powered client proposals & SOWs in 60 seconds.",
-  "description": "FreelanceFlow Studio combines a sustainable freelance hourly rate engine (factoring in taxes, overhead, vacation, and profit margin), multi-currency conversion (USD, EUR, GBP, INR, CAD, AUD), AI-assisted scope & email pitch drafting powered by Anna LLM, and print-ready Statement of Work (SOW) PDFs with digital sign-off.",
+  "description": "FreelanceFlow Studio combines a sustainable freelance hourly rate engine (factoring in taxes, overhead, vacation, and profit margin), multi-currency conversion (USD, EUR, GBP, INR, CAD, AUD), AI-assisted scope & email pitch drafting powered by Anna LLM, and print-ready Statement of Work (SOW) proposals with digital sign-off (direct Print/Save as PDF, or printable .html export in sandboxed windows).",
   "category": "productivity"
 }

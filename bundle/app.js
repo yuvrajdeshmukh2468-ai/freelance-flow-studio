@@ -618,6 +618,20 @@ function showToast(msg, icon = '✓') {
   }, 2800);
 }
 
+function copyToClipboard(text, successMsg = 'Copied to clipboard!', icon = '📋') {
+  if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+    showToast('Clipboard permission denied — copy manually.', '⚠️');
+    return Promise.resolve(false);
+  }
+  return navigator.clipboard.writeText(String(text ?? '')).then(() => {
+    if (successMsg) showToast(successMsg, icon);
+    return true;
+  }).catch(() => {
+    showToast('Clipboard permission denied — copy manually.', '⚠️');
+    return false;
+  });
+}
+
 function serializeStudioState() {
   return {
     appState: {
@@ -653,10 +667,13 @@ function flashSaveStatus() {
     window.AnnaBridge.saveState(serializeStudioState());
   }
   setTimeout(() => {
-    DOM.saveStatusText.textContent =
-      window.AnnaBridge && window.AnnaBridge.isConnected
-        ? 'Saved to Anna Cloud ✓'
-        : 'Saved to browser storage ✓';
+    const isAnna = Boolean(window.AnnaBridge && window.AnnaBridge.isConnected);
+    DOM.saveStatusText.textContent = isAnna
+      ? 'Proposal & drafts saved to Anna Cloud ✓'
+      : 'Saved to browser storage ✓';
+    DOM.saveStatusText.title = isAnna
+      ? 'Active proposal and saved drafts sync to Anna Cloud storage. Uploaded logos stay local in your browser.'
+      : 'Proposal, saved drafts, and logos are stored locally in this browser.';
   }, 250);
 }
 
@@ -1625,20 +1642,18 @@ function setupEventListeners() {
   // Copy Plaintext with Morphing Feedback
   DOM.copyMarkdownBtn.addEventListener('click', () => {
     const text = generateProposalText();
-    navigator.clipboard.writeText(text).then(() => {
+    copyToClipboard(text, 'Proposal text copied to clipboard!', '📋').then((ok) => {
+      if (!ok) return;
       DOM.copyMarkdownBtn.classList.add('btn-copied');
       const origContent = DOM.copyMarkdownBtn.innerHTML;
       DOM.copyMarkdownBtn.innerHTML = `
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
         <span>Copied to Clipboard! ✓</span>
       `;
-      showToast('Proposal text copied to clipboard!', '📋');
       setTimeout(() => {
         DOM.copyMarkdownBtn.classList.remove('btn-copied');
         DOM.copyMarkdownBtn.innerHTML = origContent;
       }, 2200);
-    }).catch(() => {
-      showToast('Please grant clipboard permissions to copy.', '⚠️');
     });
   });
 
@@ -1777,7 +1792,7 @@ const COMMANDS = [
   { id: 'focus', icon: '👁️', title: 'Toggle Zen Focus View', desc: 'Expand document canvas full-width (F)', action: () => DOM.toggleFocusBtn.click() },
   { id: 'pitch', icon: '✉️', title: 'Generate Client Email Pitch', desc: 'Copy professional outreach cover letter', action: () => openPitchModal() },
   { id: 'coach', icon: '🛡️', title: 'AI Negotiation & Objection Coach', desc: 'Get tailored replies to client pushbacks', action: () => document.getElementById('open-coach-btn')?.click() },
-  { id: 'pdf', icon: '🖨️', title: 'Download Vector PDF Agreement', desc: 'Print clean vector document (⌘P)', action: () => exportOrPrintProposal() },
+  { id: 'pdf', icon: '🖨️', title: 'Print / Save PDF Agreement', desc: 'Print or download printable .html SOW to Save as PDF (⌘P)', action: () => exportOrPrintProposal() },
   { id: 'copy', icon: '📋', title: 'Copy Proposal Text', desc: 'Markdown & Plaintext for Notion/Slack', action: () => DOM.copyMarkdownBtn.click() },
   { id: 'sign', icon: '✍️', title: 'Accept & Sign Proposal', desc: 'Affix digital cryptographic seal', action: () => openSignatureDialog() },
   { id: 'curr_usd', icon: '🇺🇸', title: 'Currency: USD ($)', desc: 'United States Dollar', action: () => switchCurrency('USD') },
@@ -2057,9 +2072,8 @@ function setupSuperpowerListeners() {
   if (DOM.btnCopyPitchEmail) {
     DOM.btnCopyPitchEmail.addEventListener('click', () => {
       const text = generateClientEmailPitch();
-      navigator.clipboard.writeText(text).then(() => {
-        SoundFX.play('click');
-        showToast('Client Email Pitch copied to clipboard!', '✉️');
+      copyToClipboard(text, 'Client Email Pitch copied to clipboard!', '✉️').then((ok) => {
+        if (ok) SoundFX.play('click');
       });
     });
   }
@@ -2068,9 +2082,8 @@ function setupSuperpowerListeners() {
   if (DOM.btnCopyPitchMarkdown) {
     DOM.btnCopyPitchMarkdown.addEventListener('click', () => {
       const text = generateProposalText();
-      navigator.clipboard.writeText(text).then(() => {
-        SoundFX.play('click');
-        showToast('Proposal Markdown copied to clipboard!', '📋');
+      copyToClipboard(text, 'Proposal Markdown copied to clipboard!', '📋').then((ok) => {
+        if (ok) SoundFX.play('click');
       });
     });
   }
@@ -2244,6 +2257,7 @@ function setupProStudioUpgrades() {
     });
   }
 
+  window.__renderDraftsDropdown = renderDraftsDropdown;
   renderDraftsDropdown();
 
   if (btnSaveDraft) {
@@ -2260,7 +2274,11 @@ function setupProStudioUpgrades() {
       } else {
         drafts.unshift(entry);
       }
-      const savedOk = SafeStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts.slice(0, 15)));
+      const capped = drafts.slice(0, 15);
+      const savedOk = SafeStorage.setItem(DRAFTS_KEY, JSON.stringify(capped));
+      if (window.AnnaBridge && window.AnnaBridge.isConnected && typeof window.AnnaBridge.saveDrafts === 'function') {
+        window.AnnaBridge.saveDrafts(capped);
+      }
       renderDraftsDropdown();
       SoundFX.play('coin');
       if (!savedOk) {
@@ -2372,9 +2390,8 @@ function setupProStudioUpgrades() {
           copyBtn.className = 'btn btn-secondary btn-sm';
           copyBtn.textContent = '📋 Copy';
           copyBtn.addEventListener('click', () => {
-            navigator.clipboard.writeText(obj.script || '').then(() => {
-              SoundFX.play('click');
-              showToast('Coach script copied!', '🛡️');
+            copyToClipboard(obj.script || '', 'Coach script copied!', '🛡️').then((ok) => {
+              if (ok) SoundFX.play('click');
             });
           });
 
@@ -2531,6 +2548,7 @@ window.applyEntryPayloadFromAnna = function (payload) {
   const targetInc = Number(payload.targetIncome);
   if (payload.targetIncome !== undefined && payload.targetIncome !== null && payload.targetIncome !== '' && Number.isFinite(targetInc) && DOM.inputIncome) {
     appState.income = Math.max(0, Math.min(MAX_MONEY, targetInc));
+    DOM.inputIncome.value = appState.income;
     if (DOM.numIncome) DOM.numIncome.value = appState.income;
     calculateRates();
   }
@@ -2614,11 +2632,20 @@ function restoreAnnaSavedState(saved) {
 
 function setupAnnaIntegration() {
   window.addEventListener('anna:ready', (e) => {
-    const { theme, entryPayload, savedState } = e.detail || {};
+    const { theme, entryPayload, savedState, savedDrafts } = e.detail || {};
     if (theme) window.applyThemeModeFromAnna(theme);
+    if (Array.isArray(savedDrafts) && savedDrafts.length > 0) {
+      SafeStorage.setItem('freelanceflow_saved_drafts', JSON.stringify(savedDrafts.slice(0, 15)));
+      if (typeof window.__renderDraftsDropdown === 'function') {
+        window.__renderDraftsDropdown();
+      }
+    }
     if (savedState) restoreAnnaSavedState(savedState);
     if (entryPayload) window.applyEntryPayloadFromAnna(entryPayload);
-    if (DOM.saveStatusText) DOM.saveStatusText.textContent = 'Connected to Anna AI OS ✓';
+    if (DOM.saveStatusText) {
+      DOM.saveStatusText.textContent = 'Connected to Anna Cloud (logo local) ✓';
+      DOM.saveStatusText.title = 'Active proposal and saved drafts sync to Anna Cloud storage. Uploaded logos stay local in your browser.';
+    }
   });
 
   const btnAiDraftScope = document.getElementById('btn-ai-draft-scope');
@@ -2632,6 +2659,8 @@ function setupAnnaIntegration() {
       btnAiDraftScope.disabled = true;
       btnAiDraftScope.textContent = '⏳ Drafting Scope with Anna AI...';
       try {
+        const curr = CURRENCIES[appState.currentCurrency] || CURRENCIES.USD;
+        const hourlyRateUSD = Math.max(1, Math.round(appState.hourlyRate / (curr.rate || 1)));
         const result = await window.AnnaBridge.draftScopeWithAI({
           freelancerRole: DOM.formFreelancerRole.value.trim(),
           clientName: DOM.formClientName.value.trim(),
@@ -2639,17 +2668,23 @@ function setupAnnaIntegration() {
           projectTitle: DOM.formProjectTitle.value.trim(),
           projectBrief: DOM.formProjectSummary.value.trim(),
           currency: appState.currentCurrency,
-          hourlyRate: appState.hourlyRate
+          hourlyRate: hourlyRateUSD
         });
+
+        const validDeliverables = Array.isArray(result?.deliverables)
+          ? result.deliverables.slice(0, MAX_ITEMS).filter((d) => d && typeof d === 'object' && String(d.title || '').trim())
+          : [];
+        if (validDeliverables.length === 0) {
+          throw new Error('Incomplete AI response.');
+        }
 
         if (result.summary) {
           DOM.formProjectSummary.value = result.summary;
           DOM.docProjectSummary.textContent = result.summary;
         }
-        const curr = CURRENCIES[appState.currentCurrency] || CURRENCIES.USD;
-        appState.items = result.deliverables.slice(0, MAX_ITEMS).map((d) => ({
-          title: d.title || 'Deliverable',
-          desc: d.desc || '',
+        appState.items = validDeliverables.map((d) => ({
+          title: String(d.title).trim(),
+          desc: String(d.desc || '').trim(),
           price: sanitizePrice(Math.max(100, Math.round((Number(d.priceUSD) || 1000) * curr.rate)))
         }));
         renderMilestones();
@@ -2657,7 +2692,14 @@ function setupAnnaIntegration() {
         flashSaveStatus();
         showToast('AI Scope & Deliverables generated!', '✨');
       } catch (err) {
-        showToast(err.message || 'Could not draft scope with AI.', '⚠️');
+        const msg = String(err?.message || '');
+        const isCooldown = /paused|already in progress|requires running inside/i.test(msg);
+        showToast(
+          isCooldown
+            ? msg
+            : 'Draft was not generated — your existing proposal was preserved. Click AI Draft Scope to retry.',
+          '⚠️'
+        );
       } finally {
         btnAiDraftScope.disabled = false;
         btnAiDraftScope.innerHTML = origHTML;
@@ -2685,7 +2727,7 @@ function setupAnnaIntegration() {
           clientName: DOM.docClientName.textContent.trim(),
           clientCompany: DOM.docClientCompany.textContent.trim(),
           projectTitle: DOM.docProjectTitle.textContent.trim(),
-          totalFormatted: DOM.docGrandTotal.textContent.trim(),
+          totalFormatted: `${(CURRENCIES[appState.currentCurrency] || CURRENCIES.USD).symbol}${DOM.docGrandTotal.textContent.trim()} (${appState.currentCurrency})`,
           deliverablesSummary
         });
         if (DOM.pitchPreviewText) DOM.pitchPreviewText.textContent = pitch;
